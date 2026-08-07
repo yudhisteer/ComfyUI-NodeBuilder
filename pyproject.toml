@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ComfyUI-NodeBuilder"
+version = "0.1.0"
+description = "Easily create nodes for ML Pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.8.0",
+    "ansi2html>=1.9.0",
+    "numpy>=1.24.0,<2.0.0", # Use numpy 1.x for broader compatibility
+    "pillow>=10.0.0",
+    "pydantic>=2.0.0",
+    "torch>=2.0.0,<2.4.0", # constrained for manylinux_2_26 compatibility
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4.2",
+    "opencv-python>=4.8.0,<4.12.0", # Use 4.10.x which supports numpy 1.x
+    "scipy>=1.10.0",
+    "build>=1.0.0",
+    "wheel>=0.42.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["node_builder*"]
+exclude = ["examples*", "tests*"]
