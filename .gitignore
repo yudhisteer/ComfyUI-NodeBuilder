@@ -205,3 +205,11 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Stray annotation/keypoint dumps produced by running pipelines locally
+frame_*.txt
+*_frame_*.txt
+
+# Accidental editor duplicates
+* copy.py
+* copy *.py
