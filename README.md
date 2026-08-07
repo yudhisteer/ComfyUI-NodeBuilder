@@ -9,6 +9,7 @@ from node_builder import node, InputConfig, WidgetType, DisplayMode, ImageTensor
 @node(
     category="MyNodes",
     display_name="Blur",
+    return_types=("IMAGE",),
     strength=InputConfig(type=WidgetType.FLOAT, default=0.5, min=0.0, max=1.0,
                          display=DisplayMode.SLIDER),
 )
@@ -16,7 +17,8 @@ def blur(image: ImageTensor, strength: float) -> ImageTensor:
     return do_blur(image, strength)
 ```
 
-No `INPUT_TYPES` dict, no `RETURN_TYPES` tuple, no class boilerplate.
+No `INPUT_TYPES` dict, no class boilerplate. Inputs come from the annotations;
+outputs are the one thing you still declare by hand (see [Outputs](#outputs)).
 
 ## Install
 
@@ -67,6 +69,25 @@ def generate(mode: str, steps: int, prompt: str) -> str:
 `LATENT`, `CONDITIONING`, `CLIP`, `VAE`, `MODEL`.
 
 `DisplayMode` is `SLIDER` or `NUMBER` (numeric inputs only).
+
+### Tensor types
+
+For tensor inputs, annotate with a semantic type instead of configuring a
+widget. These are empty `torch.Tensor` subclasses that exist only as annotation
+markers — a registry maps each to its ComfyUI type string:
+
+| Annotation | ComfyUI type | Shape |
+| --- | --- | --- |
+| `ImageTensor` | `IMAGE` | `[batch, height, width, channels]` |
+| `MaskTensor` | `MASK` | `[batch, height, width]` |
+| `LatentTensor` | `LATENT` | VAE latent |
+| `ConditioningTensor` | `CONDITIONING` | CLIP conditioning |
+| `ModelTensor` | `MODEL` | model weights |
+| `SigmasTensor` | `SIGMAS` | noise schedule |
+
+At runtime ComfyUI passes a **plain `torch.Tensor`** — `isinstance(x, ImageTensor)`
+is `False`. Write ordinary `torch` code against it; the subclass never
+materializes. Use `AnyType` to accept anything.
 
 ## Outputs
 
